@@ -348,7 +348,8 @@ export default function Hero() {
         >
           <a
             href={siteData.contact.cv}
-            download
+            target="_blank"
+            rel="noopener noreferrer"
             onClick={() =>
               trackEvent("resume_click", {
                 source: "hero",

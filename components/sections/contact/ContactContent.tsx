@@ -8,6 +8,7 @@ import {
   EmailAction,
   WhatsAppAction,
 } from "@/components/ui/ContactActions";
+import ContactForm from "./ContactForm";
 
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -219,7 +220,8 @@ export default function ContactContent({
                 {cvAvailable ? (
                   <a
                     href={contact.cv}
-                    download
+                    target="_blank"
+                    rel="noopener noreferrer"
                     onClick={() =>
                       trackEvent("resume_click", {
                         source: "contact",
@@ -278,6 +280,8 @@ export default function ContactContent({
             </div>
           </div>
         </div>
+
+        <ContactForm />
 
         <div className="mx-auto mt-14 max-w-[54rem] border-t border-[var(--panel-line)]">
           {channels.map((channel) => {
@@ -389,7 +393,8 @@ export default function ContactContent({
               <div className="flex items-center gap-4">
                 <a
                   href={contact.cv}
-                  download
+                  target="_blank"
+                  rel="noopener noreferrer"
                   onClick={() =>
                     trackEvent("resume_click", {
                       source: "cv_modal",
@@ -398,7 +403,7 @@ export default function ContactContent({
                   }
                   className="hidden text-[11px] font-medium uppercase tracking-[0.16em] text-ink-muted transition-colors hover:text-foreground sm:inline"
                 >
-                  Download
+                  Open PDF
                 </a>
                 <button
                   ref={closeButtonRef}
