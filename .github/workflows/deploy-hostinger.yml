@@ -39,9 +39,9 @@ jobs:
       - name: Build static export
         env:
           NEXT_OUTPUT: export
-          NEXT_PUBLIC_GA_ID: ${{ vars.NEXT_PUBLIC_GA_ID }}
+          NEXT_PUBLIC_GA_ID: ${{ vars.NEXT_PUBLIC_GA_ID || secrets.NEXT_PUBLIC_GA_ID }}
           NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://muharferdiansyah.my.id' }}
-          GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
+          GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION || secrets.GOOGLE_SITE_VERIFICATION }}
         run: |
           pnpm build
 
@@ -54,6 +54,12 @@ jobs:
             echo "ERROR: out/index.html tidak ditemukan"
             exit 1
           }
+
+          if grep -q "googletagmanager.com/gtag/js" out/index.html; then
+            echo "GA4 tag detected in out/index.html"
+          else
+            echo "WARNING: GA4 tag NOT found in out/index.html"
+          fi
 
           echo "=== BUILD OUTPUT ==="
           ls -lah out/
@@ -79,8 +85,16 @@ jobs:
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
 
-          ssh-keyscan -p "$SSH_PORT" "$SSH_HOST" \
-            >> ~/.ssh/known_hosts
+          for attempt in 1 2 3; do
+            if ssh-keyscan -T 15 -p "$SSH_PORT" "$SSH_HOST" >> ~/.ssh/known_hosts && test -s ~/.ssh/known_hosts; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "ERROR: ssh-keyscan gagal setelah 3 percobaan"
+              exit 1
+            fi
+            sleep 3
+          done
 
           chmod 600 ~/.ssh/known_hosts
 
